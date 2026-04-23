@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reservar Cita | Brushing Barber Shop</title>
+<meta name="description" content="Reserva tu cita en Brushing Barber Shop, A Coruña. Elige servicio, día y hora en segundos."/>
+<meta name="theme-color" content="#0e0e0e"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700;900&family=Satisfy&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary-fixed": "#D01E30",
+          "primary": "#FFB3BB",
+          "on-primary": "#ffffff",
+          "surface": "#0e0e0e",
+          "surface-dim": "#0e0e0e",
+          "surface-container-low": "#131313",
+          "surface-container": "#1a1919",
+          "surface-container-high": "#201f1f",
+          "surface-container-highest": "#262626",
+          "surface-variant": "#262626",
+          "on-surface": "#ffffff",
+          "on-surface-variant": "#adaaaa",
+          "outline-variant": "#494847",
+          "surface-container-lowest": "#000000"
+        },
+        fontFamily: { "headline": ["Space Grotesk"], "body": ["Inter"] }
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { background: #0e0e0e; color: #fff; font-family: 'Inter', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0e0e0e; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 10px; }
+
+  /* Step transitions */
+  .step { display: none; animation: stepIn 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .step.active { display: block; }
+  @keyframes stepIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Service cards */
+  .service-card { cursor: pointer; border: 1.5px solid rgba(255,255,255,0.07); transition: all 0.25s ease; }
+  .service-card:hover { border-color: rgba(208,30,48,0.4); background: rgba(208,30,48,0.06); transform: translateY(-2px); }
+  .service-card.selected { border-color: #D01E30; background: rgba(208,30,48,0.10); }
+  .service-card.selected .service-check { opacity:1; transform: scale(1); }
+  .service-check { opacity:0; transform: scale(0.6); transition: all 0.2s ease; }
+
+  /* Calendar */
+  .cal-day { width: 40px; height: 40px; border-radius: 50%; display:flex; align-items:center; justify-content:center;
+             font-size: 0.875rem; font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+             cursor: pointer; transition: all 0.2s ease; color: #adaaaa; }
+  .cal-day:hover:not(.disabled):not(.empty) { background: rgba(208,30,48,0.15); color: #fff; }
+  .cal-day.today { color: #D01E30; }
+  .cal-day.selected { background: #D01E30; color: #fff; box-shadow: 0 0 16px rgba(208,30,48,0.4); }
+  .cal-day.disabled { opacity: 0.2; cursor: not-allowed; pointer-events: none; }
+  .cal-day.empty { pointer-events: none; }
+  .cal-day.available { color: #fff; }
+
+  /* Time slots */
+  .time-slot { cursor: pointer; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 12px;
+               padding: 0.7rem 1rem; text-align:center; font-family:'Space Grotesk',sans-serif;
+               font-weight:600; font-size:0.85rem; color:#adaaaa; transition: all 0.2s ease; }
+  .time-slot:hover:not(.taken) { border-color: rgba(208,30,48,0.5); color: #fff; background: rgba(208,30,48,0.08); }
+  .time-slot.selected { border-color: #D01E30; background: rgba(208,30,48,0.15); color: #fff; }
+  .time-slot.taken { opacity: 0.2; cursor: not-allowed; pointer-events: none; text-decoration: line-through; }
+
+  /* Progress bar */
+  .progress-fill { transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+
+  /* Input style */
+  .field { width:100%; background:#1a1919; border:1.5px solid rgba(255,255,255,0.08);
+           color:#fff; padding:1rem 1.25rem; border-radius:12px; outline:none;
+           font-family:'Inter',sans-serif; font-size:0.9rem; transition: border-color 0.2s; }
+  .field:focus { border-color: #D01E30; background: #201f1f; }
+  .field::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Confirm animation */
+  @keyframes checkPop { 0%{transform:scale(0) rotate(-20deg);opacity:0} 70%{transform:scale(1.15) rotate(3deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
+  .check-anim { animation: checkPop 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-50 bg-[rgba(14,14,14,0.92)] backdrop-blur-xl h-20 px-6 md:px-12 flex justify-between items-center border-b border-white/5">
+  <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+    <div class="relative w-8 h-12 overflow-hidden rounded-full border-2 border-white/20">
+      <svg width="28" height="44" viewBox="0 0 28 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="pole-clip"><rect x="4" y="2" width="20" height="40" rx="10"/></clipPath>
+          <pattern id="sp" x="0" y="0" width="28" height="34" patternUnits="userSpaceOnUse">
+            <rect width="28" height="34" fill="white"/>
+            <rect y="0" width="28" height="10" fill="#E63C2F"/>
+            <rect y="17" width="28" height="10" fill="#1B4FA8"/>
+          </pattern>
+          <pattern id="sa" x="0" y="0" width="28" height="34" patternUnits="userSpaceOnUse">
+            <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="0 -34" dur="1.3s" repeatCount="indefinite"/>
+            <rect width="28" height="34" fill="white"/>
+            <rect y="0" width="28" height="10" fill="#E63C2F"/>
+            <rect y="17" width="28" height="10" fill="#1B4FA8"/>
+          </pattern>
+        </defs>
+        <rect x="4" y="2" width="20" height="40" rx="10" fill="url(#sp)" clip-path="url(#pole-clip)"/>
+        <rect x="4" y="2" width="20" height="40" rx="10" fill="url(#sa)" clip-path="url(#pole-clip)" opacity="0.9"/>
+        <rect x="4" y="2" width="7" height="40" rx="3" fill="rgba(255,255,255,0.18)" clip-path="url(#pole-clip)"/>
+        <ellipse cx="14" cy="3" rx="10" ry="3.5" fill="#D01E30"/>
+        <ellipse cx="14" cy="41" rx="10" ry="3.5" fill="#D01E30"/>
+      </svg>
+    </div>
+    <div class="leading-none">
+      <span class="text-[#D01E30] block" style="font-family:'Satisfy',cursive;font-size:1.3rem;line-height:1;">Brushing</span>
+      <span class="text-white font-headline font-bold uppercase tracking-[0.15em]" style="font-size:0.72rem;"><span style="color:#D01E30;">×</span> BarberShop</span>
+    </div>
+  </a>
+  <a href="code.html" class="text-white/50 hover:text-white transition-colors text-sm font-headline flex items-center gap-2">
+    <span class="material-symbols-outlined text-base">arrow_back</span> Volver
+  </a>
+</header>
+
+<!-- MAIN -->
+<main class="min-h-screen pt-20 pb-16">
+
+  <!-- TOP PROGRESS -->
+  <div class="sticky top-20 z-40 bg-[#0e0e0e]/95 backdrop-blur-sm border-b border-white/5 px-6 py-4">
+    <div class="max-w-2xl mx-auto">
+      <!-- Step labels -->
+      <div class="flex justify-between mb-3 text-[10px] font-headline font-bold uppercase tracking-widest">
+        <span id="lbl-1" class="text-[#D01E30]">Servicio</span>
+        <span id="lbl-2" class="text-white/30">Fecha</span>
+        <span id="lbl-3" class="text-white/30">Hora</span>
+        <span id="lbl-4" class="text-white/30">Datos</span>
+        <span id="lbl-5" class="text-white/30">Confirmación</span>
+      </div>
+      <!-- Bar -->
+      <div class="h-[3px] bg-white/8 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08)">
+        <div class="progress-fill h-full rounded-full" id="progress-bar" style="width:20%;background:#D01E30;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-2xl mx-auto px-6 py-10">
+
+    <!-- ══════════════════════════════
+         STEP 1 — SERVICIO
+    ══════════════════════════════ -->
+    <div class="step active" id="step-1">
+      <p class="text-[#D01E30] font-headline font-bold uppercase tracking-[0.2em] text-xs mb-2">Paso 1 de 4</p>
+      <h1 class="text-3xl md:text-4xl font-headline font-black text-white mb-2">¿Qué servicio necesitas?</h1>
+      <p class="text-white/40 text-sm mb-8">Selecciona uno para continuar.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="service-list">
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative" data-service="Corte clásico" data-price="22€" data-duration="45">
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block">content_cut</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Corte clásico</h3>
+          <p class="text-white/40 text-xs mb-3">Tijera o máquina, acabado premium con lavado incluido.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">22€</span>
+            <span class="text-white/30 text-xs font-headline">· 45 min</span>
+          </div>
+        </div>
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative" data-service="Afeitado con navaja" data-price="18€" data-duration="30">
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block">straighten</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Afeitado con navaja</h3>
+          <p class="text-white/40 text-xs mb-3">Ritual tradicional con toalla caliente y bálsamo artesanal.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">18€</span>
+            <span class="text-white/30 text-xs font-headline">· 30 min</span>
+          </div>
+        </div>
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative ring-1 ring-[#D01E30]/30" data-service="Pack completo" data-price="35€" data-duration="70">
+          <div class="absolute top-3 left-3 bg-[#D01E30] text-white text-[9px] font-headline font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full">Popular</div>
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block mt-5">workspace_premium</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Pack completo</h3>
+          <p class="text-white/40 text-xs mb-3">Corte de autor + arreglo de barba completo.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">35€</span>
+            <span class="text-white/30 text-xs font-headline">· 70 min</span>
+          </div>
+        </div>
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative" data-service="Arreglo de barba" data-price="15€" data-duration="20">
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block">face</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Arreglo de barba</h3>
+          <p class="text-white/40 text-xs mb-3">Perfilado preciso, aceites esenciales nutritivos.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">15€</span>
+            <span class="text-white/30 text-xs font-headline">· 20 min</span>
+          </div>
+        </div>
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative" data-service="Corte infantil" data-price="16€" data-duration="30">
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block">boy</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Corte infantil</h3>
+          <p class="text-white/40 text-xs mb-3">Especialistas en los más pequeños, hasta 12 años.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">16€</span>
+            <span class="text-white/30 text-xs font-headline">· 30 min</span>
+          </div>
+        </div>
+
+        <div class="service-card bg-surface-variant rounded-2xl p-5 relative" data-service="Tratamiento capilar" data-price="12€" data-duration="30">
+          <div class="service-check absolute top-4 right-4 w-6 h-6 rounded-full bg-[#D01E30] flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">check</span>
+          </div>
+          <span class="material-symbols-outlined text-[#D01E30] text-2xl mb-3 block">water_drop</span>
+          <h3 class="font-headline font-bold text-white text-lg mb-1">Tratamiento capilar</h3>
+          <p class="text-white/40 text-xs mb-3">Exfoliación y nutrición profunda del cuero cabelludo.</p>
+          <div class="flex items-center gap-3">
+            <span class="text-[#D01E30] font-headline font-black text-xl">12€</span>
+            <span class="text-white/30 text-xs font-headline">· 30 min</span>
+          </div>
+        </div>
+
+      </div>
+
+      <button class="mt-8 w-full bg-[#D01E30] text-white py-4 rounded-full font-headline font-black uppercase tracking-widest text-sm opacity-40 cursor-not-allowed transition-all" id="btn-1" disabled>
+        Continuar →
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════
+         STEP 2 — FECHA
+    ══════════════════════════════ -->
+    <div class="step" id="step-2">
+      <p class="text-[#D01E30] font-headline font-bold uppercase tracking-[0.2em] text-xs mb-2">Paso 2 de 4</p>
+      <h1 class="text-3xl md:text-4xl font-headline font-black text-white mb-2">Elige el día</h1>
+      <p class="text-white/40 text-sm mb-8">Los domingos estamos cerrados.</p>
+
+      <!-- Calendar -->
+      <div class="bg-surface-variant rounded-3xl p-6 md:p-8">
+        <!-- Month nav -->
+        <div class="flex items-center justify-between mb-6">
+          <button id="cal-prev" class="w-10 h-10 rounded-full bg-white/5 hover:bg-[#D01E30]/20 flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-white text-lg">chevron_left</span>
+          </button>
+          <h2 class="font-headline font-bold text-white text-lg uppercase tracking-wider" id="cal-title"></h2>
+          <button id="cal-next" class="w-10 h-10 rounded-full bg-white/5 hover:bg-[#D01E30]/20 flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-white text-lg">chevron_right</span>
+          </button>
+        </div>
+        <!-- Day headers -->
+        <div class="grid grid-cols-7 mb-2">
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">L</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">M</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">X</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">J</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">V</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-white/30 py-2">S</div>
+          <div class="text-center text-[10px] font-headline font-bold uppercase text-[#D01E30]/60 py-2">D</div>
+        </div>
+        <!-- Days grid -->
+        <div class="grid grid-cols-7 gap-1" id="cal-grid"></div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button onclick="goStep(1)" class="flex-1 border border-white/10 text-white/50 hover:text-white hover:border-white/30 py-4 rounded-full font-headline font-bold uppercase tracking-widest text-sm transition-all">
+          ← Atrás
+        </button>
+        <button class="flex-[2] bg-[#D01E30] text-white py-4 rounded-full font-headline font-black uppercase tracking-widest text-sm opacity-40 cursor-not-allowed transition-all" id="btn-2" disabled>
+          Continuar →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         STEP 3 — HORA
+    ══════════════════════════════ -->
+    <div class="step" id="step-3">
+      <p class="text-[#D01E30] font-headline font-bold uppercase tracking-[0.2em] text-xs mb-2">Paso 3 de 4</p>
+      <h1 class="text-3xl md:text-4xl font-headline font-black text-white mb-2">Elige la hora</h1>
+      <p class="text-white/40 text-sm mb-8" id="hora-subtitle">Horario disponible para el día seleccionado.</p>
+
+      <div class="bg-surface-variant rounded-3xl p-6 md:p-8">
+        <p class="text-white/30 text-xs font-headline uppercase tracking-widest mb-4">Mañana · 10:00 – 14:00</p>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-6" id="slots-morning"></div>
+
+        <p class="text-white/30 text-xs font-headline uppercase tracking-widest mb-4">Tarde · 16:00 – 20:00</p>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3" id="slots-afternoon"></div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button onclick="goStep(2)" class="flex-1 border border-white/10 text-white/50 hover:text-white hover:border-white/30 py-4 rounded-full font-headline font-bold uppercase tracking-widest text-sm transition-all">
+          ← Atrás
+        </button>
+        <button class="flex-[2] bg-[#D01E30] text-white py-4 rounded-full font-headline font-black uppercase tracking-widest text-sm opacity-40 cursor-not-allowed transition-all" id="btn-3" disabled>
+          Continuar →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         STEP 4 — DATOS
+    ══════════════════════════════ -->
+    <div class="step" id="step-4">
+      <p class="text-[#D01E30] font-headline font-bold uppercase tracking-[0.2em] text-xs mb-2">Paso 4 de 4</p>
+      <h1 class="text-3xl md:text-4xl font-headline font-black text-white mb-2">Tus datos</h1>
+      <p class="text-white/40 text-sm mb-8">Solo necesitamos lo esencial para confirmarte la cita.</p>
+
+      <!-- Summary pill -->
+      <div class="flex flex-wrap gap-3 mb-8" id="summary-pills">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="space-y-5">
+        <div>
+          <label class="block text-[10px] font-headline font-bold uppercase tracking-[0.2em] text-[#D01E30] mb-2">Nombre completo</label>
+          <input class="field" type="text" id="inp-nombre" placeholder="Tu nombre..." autocomplete="name" required/>
+        </div>
+        <div>
+          <label class="block text-[10px] font-headline font-bold uppercase tracking-[0.2em] text-[#D01E30] mb-2">Teléfono</label>
+          <input class="field" type="tel" id="inp-telefono" placeholder="+34 6XX XXX XXX" autocomplete="tel" required/>
+        </div>
+        <div>
+          <label class="block text-[10px] font-headline font-bold uppercase tracking-[0.2em] text-[#D01E30] mb-2">Nota para el barbero <span class="text-white/20 normal-case tracking-normal font-normal">(opcional)</span></label>
+          <textarea class="field resize-none" id="inp-nota" placeholder="Ej: quiero el fade bien bajo..." rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-8">
+        <button onclick="goStep(3)" class="flex-1 border border-white/10 text-white/50 hover:text-white hover:border-white/30 py-4 rounded-full font-headline font-bold uppercase tracking-widest text-sm transition-all">
+          ← Atrás
+        </button>
+        <button onclick="confirmar()" class="flex-[2] bg-[#D01E30] text-white py-4 rounded-full font-headline font-black uppercase tracking-widest text-sm hover:shadow-[0_0_24px_rgba(208,30,48,0.4)] transition-all active:scale-95">
+          Confirmar cita →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         STEP 5 — CONFIRMACIÓN
+    ══════════════════════════════ -->
+    <div class="step" id="step-5">
+      <div class="text-center py-8">
+        <!-- Check icon -->
+        <div class="w-24 h-24 rounded-full bg-[#D01E30]/15 flex items-center justify-center mx-auto mb-6 check-anim" style="opacity:0">
+          <span class="material-symbols-outlined text-[#D01E30] text-5xl" style="font-variation-settings:'FILL' 1;">check_circle</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-headline font-black text-white mb-3">¡Cita reservada!</h1>
+        <p class="text-white/50 text-sm mb-10 max-w-sm mx-auto">Te esperamos en <span class="text-white font-medium">Brushing Barber Shop</span>. Si necesitas cancelar, llámanos al 881 962 947.</p>
+
+        <!-- Booking card -->
+        <div class="bg-surface-variant rounded-3xl p-6 text-left max-w-sm mx-auto mb-10 border border-white/8">
+          <p class="text-white/30 text-[10px] font-headline uppercase tracking-widest mb-4">Resumen de tu reserva</p>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[#D01E30] text-xl">content_cut</span>
+              <div>
+                <p class="text-white font-headline font-bold text-sm" id="conf-servicio">—</p>
+                <p class="text-white/40 text-xs" id="conf-precio">—</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[#D01E30] text-xl">calendar_month</span>
+              <p class="text-white font-headline font-bold text-sm" id="conf-fecha">—</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[#D01E30] text-xl">schedule</span>
+              <p class="text-white font-headline font-bold text-sm" id="conf-hora">—</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[#D01E30] text-xl">location_on</span>
+              <p class="text-white font-headline font-bold text-sm">Juan Florez, 5 · A Coruña</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://wa.me/34881962947" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-full font-headline font-bold uppercase tracking-widest text-sm hover:opacity-90 transition-opacity mb-4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Confirmar por WhatsApp
+        </a>
+
+        <div class="mt-4">
+          <a href="index.html" class="text-white/30 hover:text-white transition-colors text-sm font-headline">Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // ─── STATE ───────────────────────────────────────
+  const state = { service: null, price: null, duration: null, date: null, time: null };
+  let calYear, calMonth;
+
+  // ─── STEP NAVIGATION ─────────────────────────────
+  const labels = [null,'lbl-1','lbl-2','lbl-3','lbl-4','lbl-5'];
+  const progress = [null, 20, 40, 60, 80, 100];
+
+  function goStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    document.getElementById('progress-bar').style.width = progress[n] + '%';
+    labels.slice(1).forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = (i + 1 < n) ? 'text-white/60' : (i + 1 === n) ? 'text-[#D01E30]' : 'text-white/30';
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (n === 2) renderCalendar();
+    if (n === 3) renderSlots();
+    if (n === 4) renderSummary();
+  }
+
+  // ─── STEP 1: SERVICE ─────────────────────────────
+  document.querySelectorAll('.service-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.service = card.dataset.service;
+      state.price = card.dataset.price;
+      state.duration = card.dataset.duration;
+      const btn = document.getElementById('btn-1');
+      btn.disabled = false;
+      btn.classList.remove('opacity-40', 'cursor-not-allowed');
+    });
+  });
+
+  document.getElementById('btn-1').addEventListener('click', () => {
+    if (state.service) goStep(2);
+  });
+
+  // ─── STEP 2: CALENDAR ────────────────────────────
+  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  function initCal() {
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('cal-grid');
+    const title = document.getElementById('cal-title');
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    title.textContent = MONTHS_ES[calMonth] + ' ' + calYear;
+    grid.innerHTML = '';
+
+    // First day of month (0=Sun..6=Sat → convert to Mon-based)
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const offset = firstDay === 0 ? 6 : firstDay - 1;
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < offset; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(calYear, calMonth, d);
+      const day = document.createElement('div');
+      day.className = 'cal-day mx-auto';
+      day.textContent = d;
+
+      const isSunday = date.getDay() === 0;
+      const isPast = date < today;
+      const isToday = date.getTime() === today.getTime();
+      const isSelected = state.date && date.toDateString() === state.date.toDateString();
+
+      if (isSunday || isPast) {
+        day.classList.add('disabled');
+      } else {
+        day.classList.add('available');
+        if (isToday) day.classList.add('today');
+        if (isSelected) day.classList.add('selected');
+
+        day.addEventListener('click', () => {
+          state.date = date;
+          state.time = null;
+          document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+          day.classList.add('selected');
+          const btn = document.getElementById('btn-2');
+          btn.disabled = false;
+          btn.classList.remove('opacity-40', 'cursor-not-allowed');
+        });
+      }
+      grid.appendChild(day);
+    }
+  }
+
+  document.getElementById('cal-prev').addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+
+  document.getElementById('cal-next').addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+
+  document.getElementById('btn-2').addEventListener('click', () => {
+    if (state.date) goStep(3);
+  });
+
+  // ─── STEP 3: TIME SLOTS ──────────────────────────
+  const DAYS_ES = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+  // Fake taken slots (simulate some booked times)
+  const takenMap = {
+    1: ['10:00','11:30','17:00'],
+    2: ['10:30','12:00','16:30'],
+    3: ['11:00','18:30'],
+    4: ['10:00','16:00','19:00'],
+    5: ['10:30','13:30','17:30'],
+    6: ['10:00','11:00','12:00','13:00'],
+  };
+
+  function renderSlots() {
+    if (!state.date) return;
+    const dayOfWeek = state.date.getDay();
+    const taken = takenMap[dayOfWeek] || [];
+    const dayName = DAYS_ES[dayOfWeek];
+    const dayNum = state.date.getDate();
+    const monthName = MONTHS_ES[state.date.getMonth()].toLowerCase();
+    document.getElementById('hora-subtitle').textContent =
+      `Disponibilidad para el ${dayName} ${dayNum} de ${monthName}.`;
+
+    // Saturday closes at 18:00
+    const isSat = dayOfWeek === 6;
+
+    const morning = ['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30'];
+    const afternoon = isSat ? [] : ['16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30'];
+
+    function buildSlots(containerId, slots) {
+      const c = document.getElementById(containerId);
+      c.innerHTML = '';
+      if (slots.length === 0) {
+        c.innerHTML = '<p class="text-white/30 text-xs col-span-4">No disponible</p>';
+        return;
+      }
+      slots.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'time-slot';
+        el.textContent = t;
+        if (taken.includes(t)) {
+          el.classList.add('taken');
+        } else {
+          if (state.time === t) el.classList.add('selected');
+          el.addEventListener('click', () => {
+            state.time = t;
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            el.classList.add('selected');
+            const btn = document.getElementById('btn-3');
+            btn.disabled = false;
+            btn.classList.remove('opacity-40', 'cursor-not-allowed');
+          });
+        }
+        c.appendChild(el);
+      });
+    }
+
+    buildSlots('slots-morning', morning);
+    buildSlots('slots-afternoon', afternoon);
+
+    const btn = document.getElementById('btn-3');
+    if (!state.time) {
+      btn.disabled = true;
+      btn.classList.add('opacity-40', 'cursor-not-allowed');
+    }
+  }
+
+  document.getElementById('btn-3').addEventListener('click', () => {
+    if (state.time) goStep(4);
+  });
+
+  // ─── STEP 4: SUMMARY PILLS ───────────────────────
+  function renderSummary() {
+    const c = document.getElementById('summary-pills');
+    const dayNum = state.date.getDate();
+    const monthName = MONTHS_ES[state.date.getMonth()];
+    const dayName = DAYS_ES[state.date.getDay()];
+    const pills = [
+      { icon: 'content_cut', text: state.service + ' · ' + state.price },
+      { icon: 'calendar_month', text: dayName + ' ' + dayNum + ' ' + monthName },
+      { icon: 'schedule', text: state.time },
+    ];
+    c.innerHTML = pills.map(p => `
+      <div class="flex items-center gap-2 bg-surface-variant px-4 py-2 rounded-full border border-white/8">
+        <span class="material-symbols-outlined text-[#D01E30] text-base">${p.icon}</span>
+        <span class="font-headline font-bold text-white text-xs">${p.text}</span>
+      </div>`).join('');
+  }
+
+  // ─── STEP 5: CONFIRM ─────────────────────────────
+  function confirmar() {
+    const nombre = document.getElementById('inp-nombre').value.trim();
+    const tel = document.getElementById('inp-telefono').value.trim();
+    if (!nombre || !tel) {
+      document.getElementById('inp-nombre').style.borderColor = !nombre ? '#D01E30' : '';
+      document.getElementById('inp-telefono').style.borderColor = !tel ? '#D01E30' : '';
+      return;
+    }
+
+    const dayNum = state.date.getDate();
+    const dayName = DAYS_ES[state.date.getDay()];
+    const monthName = MONTHS_ES[state.date.getMonth()];
+
+    document.getElementById('conf-servicio').textContent = state.service;
+    document.getElementById('conf-precio').textContent = state.price + ' · ' + state.duration + ' min aprox.';
+    document.getElementById('conf-fecha').textContent = dayName + ', ' + dayNum + ' de ' + monthName + ' ' + state.date.getFullYear();
+    document.getElementById('conf-hora').textContent = state.time + 'h';
+
+    // Build WhatsApp message
+    const nota = document.getElementById('inp-nota').value.trim();
+    const msg = encodeURIComponent(
+      `Hola, quiero reservar una cita:\n\n` +
+      `👤 ${nombre}\n📞 ${tel}\n✂️ ${state.service} (${state.price})\n📅 ${dayName} ${dayNum} de ${monthName} a las ${state.time}h` +
+      (nota ? `\n📝 ${nota}` : '')
+    );
+    document.querySelector('a[href^="https://wa.me"]').href = `https://wa.me/34881962947?text=${msg}`;
+
+    goStep(5);
+    // Trigger check animation
+    setTimeout(() => {
+      const check = document.querySelector('.check-anim');
+      if (check) check.style.opacity = '1';
+    }, 100);
+  }
+
+  // ─── INIT ────────────────────────────────────────
+  initCal();
+</script>
+</body>
+</html>

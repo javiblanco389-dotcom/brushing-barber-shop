@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>El Mural — Brushing Barber Shop | Galería</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700;900&family=Satisfy&display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "on-tertiary-container": "#5c5000",
+                    "on-surface": "#ffffff",
+                    "on-background": "#ffffff",
+                    "surface-dim": "#0e0e0e",
+                    "on-tertiary-fixed": "#473d00",
+                    "outline": "#777575",
+                    "secondary-fixed": "#ff8a8a",
+                    "primary-container": "#D01E30",
+                    "secondary-fixed-dim": "#e06060",
+                    "primary-fixed-dim": "#B01828",
+                    "surface-container": "#1a1919",
+                    "on-error": "#450900",
+                    "tertiary-fixed": "#fae048",
+                    "surface-bright": "#2c2c2c",
+                    "inverse-primary": "#D01E30",
+                    "secondary-dim": "#e06060",
+                    "primary-fixed": "#D01E30",
+                    "primary": "#FFB3BB",
+                    "on-secondary-fixed-variant": "#8B1520",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed-variant": "#FFB3BB",
+                    "inverse-surface": "#fcf8f8",
+                    "tertiary": "#ffefa0",
+                    "on-secondary-fixed": "#fff0f0",
+                    "on-tertiary": "#655800",
+                    "tertiary-fixed-dim": "#ebd23a",
+                    "primary-dim": "#B01828",
+                    "on-secondary": "#fff0f0",
+                    "surface-container-lowest": "#000000",
+                    "secondary-container": "#8B1520",
+                    "error-container": "#b92902",
+                    "tertiary-container": "#fae048",
+                    "on-primary-container": "#FFB3BB",
+                    "on-error-container": "#ffd2c8",
+                    "inverse-on-surface": "#565554",
+                    "surface-variant": "#262626",
+                    "on-secondary-container": "#ffe0e0",
+                    "outline-variant": "#494847",
+                    "background": "#0e0e0e",
+                    "error-dim": "#d53d18",
+                    "on-primary-fixed": "#ffffff",
+                    "surface-tint": "#D01E30",
+                    "secondary": "#ff8a8a",
+                    "surface": "#0e0e0e",
+                    "surface-container-low": "#131313",
+                    "on-surface-variant": "#adaaaa",
+                    "tertiary-dim": "#ebd23a",
+                    "surface-container-high": "#201f1f",
+                    "error": "#ff7351",
+                    "surface-container-highest": "#262626",
+                    "on-tertiary-fixed-variant": "#675a00"
+                },
+                fontFamily: {
+                    "headline": ["Space Grotesk"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+                },
+                borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                scale: { "103": "1.03" },
+            },
+        },
+    }
+</script>
+<style>
+    .glow-lime { box-shadow: 0 0 20px rgba(208, 30, 48, 0.3); }
+    .diagonal-grid {
+        background-image: linear-gradient(45deg, rgba(208, 30, 48, 0.05) 25%, transparent 25%, transparent 50%, rgba(208, 30, 48, 0.05) 50%, rgba(208, 30, 48, 0.05) 75%, transparent 75%, transparent);
+        background-size: 40px 40px;
+    }
+    .conic-border {
+        background: conic-gradient(from 0deg, #D01E30, transparent 60%);
+        animation: rotate-conic 4s linear infinite;
+    }
+    @keyframes rotate-conic { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0e0e0e; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D01E30; }
+
+    /* Scroll reveal */
+    [data-reveal] { opacity: 0; transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    [data-reveal="fade-up"] { transform: translateY(40px); }
+    [data-reveal="fade-left"] { transform: translateX(-40px); }
+    [data-reveal="fade-right"] { transform: translateX(40px); }
+    [data-reveal].revealed { opacity: 1; transform: translate(0,0); }
+
+    /* Button ripple */
+    .ripple-effect { position:absolute; border-radius:50%; background:rgba(255,255,255,0.25); transform:scale(0); animation:ripple-anim 0.55s linear; pointer-events:none; }
+    @keyframes ripple-anim { to { transform:scale(4); opacity:0; } }
+
+    /* Section H2 underline */
+    .section-h2-wrap { position:relative; display:inline-block; }
+    .section-h2-wrap::after { content:''; position:absolute; bottom:-6px; left:0; width:0; height:3px; background:#D01E30; border-radius:2px; transition:width 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s; }
+    .section-h2-wrap.line-drawn::after { width:60px; }
+
+    /* Gallery filter buttons */
+    .filter-btn { transition: all 0.25s ease; }
+    .filter-btn.active { background: #D01E30; color: #ffffff; }
+
+    /* Gallery item hover */
+    .gallery-item { transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s ease; }
+    .gallery-item:hover { transform: scale(1.01); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+
+    /* Gallery editorial grid */
+    @media (min-width: 1024px) {
+        #gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: 420px 310px 360px 260px;
+            gap: 1.5rem;
+        }
+        .gi-1 { grid-column: span 2; }
+        .gi-2 { grid-column: span 1; }
+        .gi-3, .gi-4, .gi-5 { grid-column: span 1; }
+        .gi-6, .gi-7, .gi-8 { grid-column: span 1; }
+        .gi-9 { grid-column: span 3; }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+        #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+        .gi-1, .gi-5, .gi-9 { grid-column: span 2; }
+    }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary">
+
+<!-- Fixed Header -->
+<header class="fixed top-0 w-full z-50 bg-surface-dim/80 backdrop-blur-xl transition-all duration-300 shadow-[0_0_20px_rgba(208,30,48,0.08)] h-20 px-6 md:px-12 flex justify-between items-center">
+<div class="flex items-center gap-4">
+<!-- Animated Barber Pole SVG -->
+<div class="relative w-8 h-12 overflow-hidden rounded-full border-2 border-white/20">
+<svg width="28" height="44" viewBox="0 0 28 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="pole-clip">
+      <rect x="4" y="2" width="20" height="40" rx="10"/>
+    </clipPath>
+    <pattern id="stripe-pattern" x="0" y="0" width="28" height="34" patternUnits="userSpaceOnUse">
+      <rect width="28" height="34" fill="white"/>
+      <rect y="0" width="28" height="10" fill="#E63C2F"/>
+      <rect y="17" width="28" height="10" fill="#1B4FA8"/>
+    </pattern>
+    <pattern id="stripe-animated" x="0" y="0" width="28" height="34" patternUnits="userSpaceOnUse">
+      <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="0 -34" dur="1.3s" repeatCount="indefinite"/>
+      <rect width="28" height="34" fill="white"/>
+      <rect y="0" width="28" height="10" fill="#E63C2F"/>
+      <rect y="17" width="28" height="10" fill="#1B4FA8"/>
+    </pattern>
+  </defs>
+  <rect x="4" y="2" width="20" height="40" rx="10" fill="white" clip-path="url(#pole-clip)"/>
+  <rect x="4" y="2" width="20" height="40" rx="10" fill="url(#stripe-animated)" clip-path="url(#pole-clip)"/>
+  <rect x="4" y="2" width="7" height="40" rx="3" fill="rgba(255,255,255,0.18)" clip-path="url(#pole-clip)"/>
+  <ellipse cx="14" cy="3" rx="10" ry="3.5" fill="#D01E30"/>
+  <ellipse cx="14" cy="41" rx="10" ry="3.5" fill="#D01E30"/>
+  <rect x="4" y="2" width="20" height="40" rx="10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+</svg>
+</div>
+<a href="index.html" class="leading-none hover:opacity-80 transition-opacity">
+  <span class="text-primary-fixed block" style="font-family:'Satisfy',cursive;font-size:1.35rem;line-height:1;">Brushing</span>
+  <span class="text-white font-headline font-bold uppercase tracking-[0.15em]" style="font-size:0.72rem;"><span class="text-primary-fixed">×</span> BarberShop</span>
+</a>
+</div>
+<nav class="hidden md:flex items-center space-x-8 font-headline font-medium tracking-tight">
+<a class="text-white/70 hover:text-primary-fixed transition-colors" href="code.html#servicios">Servicios</a>
+<a class="text-white/70 hover:text-primary-fixed transition-colors" href="code.html#barberos">Barberos</a>
+<a class="text-primary-fixed" href="galeria.html">Galería</a>
+<a class="text-white/70 hover:text-primary-fixed transition-colors" href="code.html#contacto">Contacto</a>
+</nav>
+<a href="reservas.html" class="bg-primary-fixed text-on-primary px-6 py-2.5 rounded-full font-headline font-bold uppercase text-sm tracking-widest hover:glow-lime transition-all active:scale-95" style="position:relative;overflow:hidden;">
+    Reservar Cita
+</a>
+</header>
+
+<!-- Mobile Bottom Nav -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-surface-dim/95 backdrop-blur-lg border-t border-white/5 px-6 py-4 flex justify-between items-center">
+<a class="flex flex-col items-center text-white/50 text-xs gap-1" href="code.html#servicios">
+<span class="material-symbols-outlined">content_cut</span>
+<span>Servicios</span>
+</a>
+<a class="flex flex-col items-center text-white/50 text-xs gap-1" href="code.html#barberos">
+<span class="material-symbols-outlined">groups</span>
+<span>Barberos</span>
+</a>
+<a href="code.html#contacto" class="bg-primary-fixed text-on-primary p-4 rounded-full -translate-y-6 shadow-xl active:scale-90 transition-transform" style="position:relative;overflow:hidden;">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+</a>
+<a class="flex flex-col items-center text-primary-fixed text-xs gap-1" href="galeria.html">
+<span class="material-symbols-outlined">imagesmode</span>
+<span>Galería</span>
+</a>
+<a class="flex flex-col items-center text-white/50 text-xs gap-1" href="code.html#contacto">
+<span class="material-symbols-outlined">chat</span>
+<span>Contacto</span>
+</a>
+</nav>
+
+<!-- Page Banner -->
+<section class="pt-40 pb-24 bg-surface diagonal-grid relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-surface/60 to-surface z-10"></div>
+<div class="absolute top-0 left-1/3 w-96 h-96 bg-primary-fixed/10 blur-[150px] rounded-full"></div>
+<div class="container mx-auto px-6 md:px-12 relative z-20">
+    <span class="text-primary-fixed font-headline tracking-[0.2em] uppercase text-sm mb-4 block" data-reveal="fade-up">El Mural · Brushing Barber Shop</span>
+    <h1 class="text-5xl md:text-7xl font-headline font-bold text-white uppercase italic leading-[0.95] mb-6" data-reveal="fade-up" data-delay="100">
+        02. La<br/><span class="text-primary-fixed">Galería</span>
+    </h1>
+    <p class="text-on-surface-variant text-lg max-w-lg leading-relaxed" data-reveal="fade-up" data-delay="200">
+        Cada imagen es una declaración. Precisión técnica, estética sin concesiones y el alma de Brushing capturada en el momento.
+    </p>
+</div>
+</section>
+
+<!-- Filter Bar -->
+<div class="sticky top-20 z-40 bg-surface-dim/90 backdrop-blur-lg border-b border-white/5 py-4">
+<div class="container mx-auto px-6 md:px-12 flex gap-3 overflow-x-auto no-scrollbar">
+    <button class="filter-btn active font-headline font-bold uppercase text-xs tracking-widest px-5 py-2 rounded-full border border-primary-fixed/30 whitespace-nowrap" data-filter="all">Todo</button>
+    <button class="filter-btn font-headline font-bold uppercase text-xs tracking-widest px-5 py-2 rounded-full border border-white/10 text-white/60 whitespace-nowrap" data-filter="cortes">Cortes</button>
+    <button class="filter-btn font-headline font-bold uppercase text-xs tracking-widest px-5 py-2 rounded-full border border-white/10 text-white/60 whitespace-nowrap" data-filter="barba">Barba</button>
+    <button class="filter-btn font-headline font-bold uppercase text-xs tracking-widest px-5 py-2 rounded-full border border-white/10 text-white/60 whitespace-nowrap" data-filter="ambiente">Ambiente</button>
+</div>
+</div>
+
+<!-- Gallery Grid -->
+<section class="py-16 bg-surface" id="galeria">
+<div class="container mx-auto px-6 md:px-12">
+
+    <!-- Count -->
+    <div class="flex justify-between items-center mb-10" data-reveal="fade-up">
+        <p class="text-on-surface-variant text-sm font-headline uppercase tracking-widest"><span id="gallery-count">9</span> trabajos · Est. 1978</p>
+        <a href="https://www.instagram.com/brushing_barber_shop2" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary-fixed font-headline font-bold uppercase text-xs tracking-widest hover:opacity-70 transition-opacity">
+            <span class="material-symbols-outlined text-lg">camera</span> @brushing_barber_shop2
+        </a>
+    </div>
+
+    <!-- Gallery Grid — layout editorial ordenado -->
+    <div id="gallery-grid" class="flex flex-col gap-6 sm:grid lg:block">
+
+        <!-- ── FILA 1: hero (2 cols) + lateral ── -->
+        <!-- 1: Fade clásico — protagonista -->
+        <div class="gallery-item gi-1 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="0" data-category="cortes" style="min-height:320px;">
+        <img alt="Fade clásico" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-xl leading-tight">Fade Clásico</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Cortes</span>
+        </div>
+        </div>
+
+        <!-- 2: Interior del local -->
+        <div class="gallery-item gi-2 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="80" data-category="ambiente" style="min-height:280px;">
+        <img alt="Interior del local" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=900&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-xl leading-tight">El Local</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Ambiente</span>
+        </div>
+        </div>
+
+        <!-- ── FILA 2: tres iguales ── -->
+        <!-- 3 -->
+        <div class="gallery-item gi-3 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="0" data-category="cortes" style="min-height:260px;">
+        <img alt="Técnica de tijera" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">Técnica de Tijera</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Cortes</span>
+        </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="gallery-item gi-4 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="60" data-category="barba" style="min-height:260px;">
+        <img alt="Ritual de afeitado" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1534297635766-a262cdcb8ee4?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">Ritual de Afeitado</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Barba</span>
+        </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="gallery-item gi-5 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="120" data-category="barba" style="min-height:260px;">
+        <img alt="Arreglo de barba" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">Arreglo de Barba</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Barba</span>
+        </div>
+        </div>
+
+        <!-- ── FILA 3: tres iguales ── -->
+        <!-- 6 -->
+        <div class="gallery-item gi-6 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="0" data-category="cortes" style="min-height:300px;">
+        <img alt="La navaja del maestro" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1596728325488-58c87691e9af?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">La Navaja del Maestro</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Cortes</span>
+        </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="gallery-item gi-7 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="60" data-category="ambiente" style="min-height:300px;">
+        <img alt="Maestro en el trabajo" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">Maestro en el Trabajo</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Ambiente</span>
+        </div>
+        </div>
+
+        <!-- 8 -->
+        <div class="gallery-item gi-8 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="120" data-category="barba" style="min-height:300px;">
+        <img alt="El arte del afeitado" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=800&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-6">
+            <span class="text-white font-headline font-bold text-lg leading-tight">El Arte del Afeitado</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">Barba</span>
+        </div>
+        </div>
+
+        <!-- ── FILA 4: cinemascope ancho completo ── -->
+        <!-- 9 -->
+        <div class="gallery-item gi-9 rounded-2xl overflow-hidden group cursor-pointer relative" data-reveal="fade-up" data-delay="0" data-category="ambiente" style="min-height:220px;">
+        <img alt="Atmósfera de la barbería" class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=1600&q=85&auto=format&fit=crop"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-8">
+            <span class="text-white font-headline font-bold text-2xl leading-tight">A Coruña · Desde 1978</span>
+            <span class="text-primary-fixed font-headline uppercase text-[10px] tracking-widest mt-1">La Atmósfera</span>
+        </div>
+        </div>
+
+    </div>
+</div>
+</section>
+
+<!-- ===== EQUIPO SECTION ===== -->
+<section class="py-32 bg-surface-container-low" id="equipo">
+<div class="container mx-auto px-6 md:px-12">
+
+    <!-- Section Header -->
+    <div class="mb-20" data-reveal="fade-up">
+        <span class="text-primary-fixed font-headline tracking-[0.2em] uppercase text-sm mb-3 block">Los Artesanos</span>
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <h2 class="text-4xl md:text-6xl font-headline font-bold text-white uppercase italic leading-none"><span class="section-h2-wrap">El Equipo</span></h2>
+            <p class="text-on-surface-variant text-sm max-w-sm leading-relaxed">Tres maestros. Una obsesión: el corte perfecto. Cada uno con su firma, todos unidos por la misma precisión.</p>
+        </div>
+    </div>
+
+    <!-- Team Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+
+        <!-- Carlos Martínez -->
+        <div class="group" data-reveal="fade-up" data-delay="0">
+            <!-- Photo -->
+            <div class="relative rounded-3xl overflow-hidden mb-8" style="height:480px;">
+                <img alt="Carlos Martínez" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-103" loading="lazy"
+                     src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=700&q=85&auto=format&fit=crop&crop=top"/>
+                <!-- Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                <!-- Tag -->
+                <div class="absolute top-5 left-5 bg-surface-dim/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-primary-fixed/30">
+                    <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em]">01 · Master Barber</span>
+                </div>
+                <!-- Bottom name overlay on hover -->
+                <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-400">
+                    <span class="text-white/50 font-headline font-bold uppercase text-[10px] tracking-widest block mb-1">Fundador</span>
+                </div>
+            </div>
+            <!-- Info -->
+            <div class="px-2">
+                <h3 class="text-2xl font-headline font-bold text-white mb-1">Carlos Martínez</h3>
+                <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.2em] block mb-4">Master Barber</span>
+                <p class="text-on-surface-variant text-sm leading-relaxed">Experto en cortes clásicos y fades de precisión. Más de 20 años perfeccionando el arte de la barbería tradicional en A Coruña.</p>
+                <a href="https://www.instagram.com/brushing_barber_shop2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 mt-5 text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em] hover:opacity-70 transition-opacity">
+                    <span class="material-symbols-outlined text-sm">camera</span> Instagram
+                </a>
+            </div>
+        </div>
+
+        <!-- Iván Roca — offset on desktop -->
+        <div class="group md:mt-16" data-reveal="fade-up" data-delay="120">
+            <div class="relative rounded-3xl overflow-hidden mb-8" style="height:480px;">
+                <img alt="Iván Roca" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-103" loading="lazy"
+                     src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85&auto=format&fit=crop&crop=top"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                <div class="absolute top-5 left-5 bg-surface-dim/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-primary-fixed/30">
+                    <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em]">02 · Fade Specialist</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-400">
+                    <span class="text-white/50 font-headline font-bold uppercase text-[10px] tracking-widest block mb-1">Especialista</span>
+                </div>
+            </div>
+            <div class="px-2">
+                <h3 class="text-2xl font-headline font-bold text-white mb-1">Iván Roca</h3>
+                <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.2em] block mb-4">Fade Specialist</span>
+                <p class="text-on-surface-variant text-sm leading-relaxed">El rey del degradado. Sus fades son limpios, precisos y con una transición perfecta que se ha convertido en su sello personal.</p>
+                <a href="https://www.instagram.com/brushing_barber_shop2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 mt-5 text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em] hover:opacity-70 transition-opacity">
+                    <span class="material-symbols-outlined text-sm">camera</span> Instagram
+                </a>
+            </div>
+        </div>
+
+        <!-- Marcos Vila -->
+        <div class="group" data-reveal="fade-up" data-delay="240">
+            <div class="relative rounded-3xl overflow-hidden mb-8" style="height:480px;">
+                <img alt="Marcos Vila" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-103" loading="lazy"
+                     src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85&auto=format&fit=crop&crop=top"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                <div class="absolute top-5 left-5 bg-surface-dim/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-primary-fixed/30">
+                    <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em]">03 · Creative Stylist</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-400">
+                    <span class="text-white/50 font-headline font-bold uppercase text-[10px] tracking-widest block mb-1">Creativo</span>
+                </div>
+            </div>
+            <div class="px-2">
+                <h3 class="text-2xl font-headline font-bold text-white mb-1">Marcos Vila</h3>
+                <span class="text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.2em] block mb-4">Creative Stylist</span>
+                <p class="text-on-surface-variant text-sm leading-relaxed">Vanguardia y creatividad al servicio del estilo. Marcos domina las tendencias más actuales y las adapta a cada cliente con visión editorial.</p>
+                <a href="https://www.instagram.com/brushing_barber_shop2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 mt-5 text-primary-fixed font-headline font-bold uppercase text-[10px] tracking-[0.18em] hover:opacity-70 transition-opacity">
+                    <span class="material-symbols-outlined text-sm">camera</span> Instagram
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-32 bg-surface">
+<div class="container mx-auto px-6 md:px-12 text-center" data-reveal="fade-up">
+    <h2 class="text-4xl md:text-5xl font-headline font-bold text-white uppercase italic mb-6">
+        ¿Listo para tu <span class="text-primary-fixed">corte?</span>
+    </h2>
+    <p class="text-on-surface-variant mb-10 max-w-md mx-auto">Reserva tu cita y únete a los miles de clientes que ya confían en Brushing.</p>
+    <a href="code.html#contacto" class="inline-block bg-primary-fixed text-on-primary px-12 py-4 rounded-full font-headline font-bold uppercase text-sm tracking-widest hover:glow-lime transition-all" style="position:relative;overflow:hidden;">
+        Reservar Cita
+    </a>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-surface-dim pt-20 pb-28 md:pb-12 border-t border-white/5">
+<div class="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-8">
+<div class="col-span-1 md:col-span-1">
+<div class="leading-none mb-8">
+  <span class="text-primary-fixed block" style="font-family:'Satisfy',cursive;font-size:2rem;line-height:1.1;">Brushing</span>
+  <span class="text-white font-headline font-bold uppercase tracking-[0.15em] text-[0.65rem]"><span class="text-primary-fixed">×</span> BarberShop · A Coruña 1978</span>
+</div>
+<p class="text-white/40 text-sm leading-relaxed mb-8">Elevando el estándar del cuidado masculino en A Coruña. Precisión &amp; Soul en cada corte.</p>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-fixed hover:text-on-primary transition-all duration-300" href="https://www.instagram.com/brushing_barber_shop2" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+<span class="material-symbols-outlined text-xl">camera</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-fixed hover:text-on-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined text-xl">share</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-fixed hover:text-on-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined text-xl">mail</span>
+</a>
+</div>
+</div>
+<div>
+<h4 class="text-white font-headline font-bold uppercase text-xs tracking-widest mb-8">Explora</h4>
+<ul class="space-y-4">
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#servicios">Servicios</a></li>
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#barberos">Barberos</a></li>
+<li><a class="text-primary-fixed transition-colors text-sm font-bold" href="galeria.html">Galería</a></li>
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#contacto">Contacto</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-white font-headline font-bold uppercase text-xs tracking-widest mb-8">Servicios</h4>
+<ul class="space-y-4">
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#servicios">Cortes</a></li>
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#servicios">Barba</a></li>
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#servicios">Tratamientos</a></li>
+<li><a class="text-white/40 hover:text-primary-fixed transition-colors text-sm" href="code.html#servicios">Packs</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-white font-headline font-bold uppercase text-xs tracking-widest mb-8">Contacto</h4>
+<ul class="space-y-4">
+<li class="text-white/40 text-sm">Juan Florez, 5 · A Coruña 15005</li>
+<li class="text-white/40 text-sm">15001 A Coruña</li>
+<li class="text-white/40 text-sm">Lun - Sáb: 10:00 - 20:00</li>
+<li class="text-primary-fixed font-headline font-bold text-sm">WhatsApp: +34 881 962 947</li>
+</ul>
+</div>
+</div>
+<div class="container mx-auto px-6 md:px-12 mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-white/40 text-[10px] font-headline uppercase tracking-widest">© 2024 Brushing Barber Shop. Precision &amp; Soul.</p>
+<div class="flex gap-8">
+<a class="text-white/40 text-[10px] font-headline uppercase tracking-widest hover:text-white transition-colors" href="#">Privacidad</a>
+<a class="text-white/40 text-[10px] font-headline uppercase tracking-widest hover:text-white transition-colors" href="#">Términos</a>
+</div>
+</div>
+</footer>
+
+<!-- Cursor Glow -->
+<div id="cursor-glow" style="position:fixed;pointer-events:none;z-index:9999;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(208,30,48,0.07) 0%,transparent 70%);transform:translate(-50%,-50%);transition:opacity 0.3s;top:0;left:0;"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.95);backdrop-filter:blur(12px);align-items:center;justify-content:center;">
+  <button id="lb-close" style="position:absolute;top:1.5rem;right:1.5rem;background:rgba(208,30,48,0.15);border:1px solid rgba(208,30,48,0.3);color:#D01E30;border-radius:8px;padding:8px 14px;font-size:1.3rem;cursor:pointer;">✕</button>
+  <button id="lb-prev" style="position:absolute;left:1.5rem;background:rgba(208,30,48,0.1);border:1px solid rgba(208,30,48,0.2);color:#D01E30;border-radius:8px;padding:12px 18px;font-size:1.4rem;cursor:pointer;">‹</button>
+  <img id="lb-img" style="max-width:90vw;max-height:88vh;object-fit:contain;border-radius:8px;transition:opacity 0.25s ease;" src="" alt=""/>
+  <button id="lb-next" style="position:absolute;right:1.5rem;background:rgba(208,30,48,0.1);border:1px solid rgba(208,30,48,0.2);color:#D01E30;border-radius:8px;padding:12px 18px;font-size:1.4rem;cursor:pointer;">›</button>
+  <div id="lb-caption" style="position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.7);font-family:'Space Grotesk',sans-serif;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;"></div>
+</div>
+
+<script>
+    // ===== BARBER POLE SPEED ON HOVER =====
+    const logoArea = document.querySelector('header .flex.items-center.gap-4');
+    if (logoArea) {
+        const poleAnimEl = logoArea.querySelector('animateTransform');
+        if (poleAnimEl) {
+            logoArea.addEventListener('mouseenter', () => poleAnimEl.setAttribute('dur', '0.35s'));
+            logoArea.addEventListener('mouseleave', () => poleAnimEl.setAttribute('dur', '1.3s'));
+        }
+    }
+
+    // ===== SCROLL REVEAL OBSERVER =====
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const delay = entry.target.dataset.delay || 0;
+                setTimeout(() => entry.target.classList.add('revealed'), parseInt(delay));
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+    // ===== CURSOR GLOW =====
+    if (window.matchMedia('(pointer:fine)').matches) {
+        let mx = 0, my = 0, cx = 0, cy = 0;
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+        (function lerp() {
+            cx += (mx - cx) * 0.08; cy += (my - cy) * 0.08;
+            glow.style.left = cx + 'px'; glow.style.top = cy + 'px';
+            requestAnimationFrame(lerp);
+        })();
+    }
+
+    // ===== BUTTON RIPPLE =====
+    document.querySelectorAll('button, a.bg-primary-fixed').forEach(el => {
+        el.style.position = 'relative'; el.style.overflow = 'hidden';
+        el.addEventListener('click', function(e) {
+            const r = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            r.className = 'ripple-effect';
+            r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+            this.appendChild(r);
+            setTimeout(() => r.remove(), 600);
+        });
+    });
+
+    // ===== GALLERY FILTER =====
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const galleryItems = document.querySelectorAll('#gallery-grid [data-category]');
+    const countEl = document.getElementById('gallery-count');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+            let visible = 0;
+            galleryItems.forEach(item => {
+                const show = filter === 'all' || item.dataset.category === filter;
+                if (show) {
+                    item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'scale(1)';
+                    item.style.visibility = 'visible';
+                    item.style.pointerEvents = '';
+                    visible++;
+                } else {
+                    item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.95)';
+                    item.style.visibility = 'hidden';
+                    item.style.pointerEvents = 'none';
+                }
+            });
+            if (countEl) countEl.textContent = visible;
+        });
+    });
+
+    // ===== GALLERY LIGHTBOX =====
+    const galleryImgs = Array.from(document.querySelectorAll('#galeria img'));
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+    let lbIndex = 0;
+
+    function openLb(i) {
+        lbIndex = i;
+        lbImg.src = galleryImgs[i].src;
+        lbImg.style.opacity = 0;
+        lb.style.display = 'flex';
+        if (lbCaption) lbCaption.textContent = galleryImgs[i].alt || '';
+        setTimeout(() => lbImg.style.opacity = 1, 20);
+        document.body.style.overflow = 'hidden';
+    }
+    function closeLb() { lb.style.display = 'none'; document.body.style.overflow = ''; }
+    function prevLb() {
+        lbIndex = (lbIndex - 1 + galleryImgs.length) % galleryImgs.length;
+        lbImg.style.opacity = 0;
+        setTimeout(() => { lbImg.src = galleryImgs[lbIndex].src; if (lbCaption) lbCaption.textContent = galleryImgs[lbIndex].alt || ''; lbImg.style.opacity = 1; }, 150);
+    }
+    function nextLb() {
+        lbIndex = (lbIndex + 1) % galleryImgs.length;
+        lbImg.style.opacity = 0;
+        setTimeout(() => { lbImg.src = galleryImgs[lbIndex].src; if (lbCaption) lbCaption.textContent = galleryImgs[lbIndex].alt || ''; lbImg.style.opacity = 1; }, 150);
+    }
+
+    galleryImgs.forEach((img, i) => {
+        img.parentElement.addEventListener('click', () => openLb(i));
+    });
+    document.getElementById('lb-close').addEventListener('click', closeLb);
+    document.getElementById('lb-prev').addEventListener('click', prevLb);
+    document.getElementById('lb-next').addEventListener('click', nextLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => {
+        if (lb.style.display === 'flex') {
+            if (e.key === 'Escape') closeLb();
+            if (e.key === 'ArrowLeft') prevLb();
+            if (e.key === 'ArrowRight') nextLb();
+        }
+    });
+    let tsX = 0;
+    lb.addEventListener('touchstart', e => tsX = e.touches[0].clientX);
+    lb.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tsX; if (Math.abs(d) > 50) { d < 0 ? nextLb() : prevLb(); } });
+
+    // ===== HEADER TRANSPARENCY ON SCROLL =====
+    window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (window.scrollY > 50) {
+            header.classList.add('h-16', 'bg-surface-dim/95');
+            header.classList.remove('h-20');
+        } else {
+            header.classList.remove('h-16', 'bg-surface-dim/95');
+            header.classList.add('h-20');
+        }
+    });
+
+    // ===== SECTION H2 UNDERLINE =====
+    const h2LineObserver = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('line-drawn'); h2LineObserver.unobserve(e.target); }
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.section-h2-wrap').forEach(el => h2LineObserver.observe(el));
+</script>
+</body>
+</html>
